@@ -3,7 +3,7 @@ export default {
   recipient: '[Prénom]',
   audio: 'audio/song.mp3',
   litanie: 'text/litanie.txt',
-  moon: 'images/moon.webp',   // photo de pleine lune (fond noir de préférence) ; placeholder CSS tant qu'elle est absente
+  moon: 'images/moon.jpg',   // photo de pleine lune (fond noir de préférence) ; placeholder CSS tant qu'elle est absente
   photos: [
     {src: 'images/photo-1.jpg', caption: ''},
     {src: 'images/photo-2.jpg', caption: ''},
