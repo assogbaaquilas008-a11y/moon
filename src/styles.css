@@ -20,14 +20,41 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .rise{opacity:0;transform:translateY(16px);animation:rise 1.8s cubic-bezier(.2,.7,.2,1) forwards}
 .d1{animation-delay:.8s}.d2{animation-delay:1.8s}.d3{animation-delay:3s}.d4{animation-delay:3.6s}
 @keyframes rise{to{opacity:1;transform:none}}
-/* Invocation */
-.grp{position:relative;margin:0 auto 26vh;max-width:46rem}
-.grp::before{content:attr(data-n);position:absolute;top:-.35em;left:-.15em;font:500 clamp(9rem,40vw,26rem)/1 'Cormorant Garamond',serif;color:var(--bronze);opacity:.07;pointer-events:none}
-.s{position:relative;margin-bottom:14vh;font-size:clamp(1.7rem,6vw,3.2rem);line-height:1.25;opacity:0;transform:translateY(16px);transition:opacity 1s ease,transform 1s ease,color 1s}
-.s.seen{opacity:.62;transform:none}.s.fresh{opacity:1}
-.s:nth-child(even){padding-left:8%}
-.all .s{opacity:.9;transform:none}
-.ghost{display:block;margin:0 auto;min-height:44px;padding:0 1.4rem;border:1px solid #A77B4866;background:none;border-radius:999px;font-size:.8rem;opacity:.75}
+/* Litanie : panneau fixe, indépendant du scroll */
+.lit{position:fixed;z-index:4;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.4s ease 1.2s}
+.lit.show{opacity:1;pointer-events:auto}
+.lithead{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.lithead .eyebrow{margin:0;font-size:.64rem}
+.litctl{display:flex;gap:.1rem}
+.litctl button{width:44px;height:44px;border:0;background:none;font-size:.85rem;opacity:.7;border-radius:50%}
+.litctl button:hover:not(:disabled){opacity:1}.litctl button:disabled{opacity:.2}
+.litbody{flex:1;min-height:0;display:flex;align-items:center;overflow-y:auto;scrollbar-width:none}.litbody::-webkit-scrollbar{display:none}
+.litblock.long p{font-size:clamp(1rem,1.55vw,1.3rem);line-height:1.3;margin:.25em 0}
+.litblock{width:100%;animation:litin .9s ease both;text-align:left}
+.litblock.out{animation:litout .9s ease both}
+.litblock p{font-size:clamp(1.15rem,2.1vw,1.7rem);line-height:1.35;margin:.35em 0;overflow-wrap:anywhere}
+.litblock p.lt{color:var(--ochre);margin-bottom:.7em}
+.litnum{display:block;font:500 clamp(2.4rem,6vw,4.2rem)/1 'Cormorant Garamond',serif;color:var(--bronze);opacity:.45;margin-bottom:.25em}
+@keyframes litin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes litout{from{opacity:1}to{opacity:0;transform:translateY(-8px)}}
+/* grand écran / tablette paysage : colonne à gauche */
+@media(min-width:640px) and (orientation:landscape),(min-width:900px){
+  .lit{left:0;top:0;bottom:0;width:clamp(15rem,31vw,27rem);padding:calc(18px + env(safe-area-inset-top)) 1.2rem calc(88px + env(safe-area-inset-bottom)) calc(1.4rem + env(safe-area-inset-left));background:linear-gradient(90deg,#101525d9 55%,#10152500);border-right:1px solid #A77B4833}
+  .lit.min{bottom:auto;background:linear-gradient(90deg,#101525d9,#10152500);border-right:0;width:auto}
+  main.withlit{margin-left:clamp(15rem,31vw,27rem);transition:margin-left .9s ease}
+}
+/* téléphone / tablette portrait : bandeau en haut */
+@media(max-width:899px) and (orientation:portrait),(max-width:639px){
+  .lit{left:0;right:0;top:0;max-height:34svh;padding:calc(6px + env(safe-area-inset-top)) 5vw 1.4rem;background:linear-gradient(#101525f5 72%,#10152500)}
+  .lit.min{max-height:none;padding-bottom:.4rem;background:linear-gradient(#101525e6 60%,#10152500)}
+  .litblock p{font-size:clamp(1rem,4.3vw,1.3rem);line-height:1.3;margin:.25em 0}
+  .litnum{font-size:1.6rem;margin-bottom:0}
+  .litblock.long p{font-size:clamp(.85rem,3.5vw,1rem);line-height:1.25;margin:.15em 0}
+  .lit{max-height:38svh}.scene{padding-top:calc(38svh + 3vh)}
+  .scene{padding-top:calc(34svh + 4vh)}
+}
+@media(max-height:500px) and (orientation:landscape){.lit{padding-bottom:calc(70px + env(safe-area-inset-bottom))}.litblock p,.litblock.long p{font-size:clamp(.85rem,1.9vw,1rem);line-height:1.25;margin:.15em 0}.litnum{font-size:1.6rem}}
+@media(max-height:700px) and (max-width:899px) and (orientation:portrait){.litblock.long p{font-size:.85rem;line-height:1.2}}
 /* Memories */
 #memories .ph{margin:0 0 22vh}
 .frame{position:relative;overflow:hidden;background:#0b0f1c;aspect-ratio:3/4}
@@ -67,4 +94,4 @@ figcaption{margin-top:1rem;font-size:1.15rem;font-style:italic;opacity:.85}
 .tm{font-variant-numeric:tabular-nums;min-width:5.5em}.tm small{opacity:.6}
 .seek{flex:1;min-width:60px}.vol{width:64px}input[type=range]{accent-color:var(--ochre);height:44px}
 .aerr{flex-basis:100%;padding:0 .5rem .5rem;text-align:center}.aerr button{margin-left:.4rem;min-height:36px;padding:0 .9rem;border:1px solid var(--bronze);background:none;border-radius:999px}
-@media(prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.s{opacity:.9;transform:none;transition:none}.dl{opacity:1;transform:none;transition:none}.bars.on i{animation:none;height:10px}.bg .fb{animation-duration:140s}}
+@media(prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.dl{opacity:1;transform:none;transition:none}.bars.on i{animation:none;height:10px}.litblock,.litblock.out{animation-duration:.01ms}.bg .fb{animation-duration:140s}}

@@ -2,8 +2,9 @@ import {useEffect, useRef, useState} from 'react';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import {Fluid, setAtmo} from './fluid.js'; import C from './content.js';
 import {AudioPlayer, startAudio} from './audio.jsx';
-import {Opening, Invocation, Memories, Portrait, Finale, reduced} from './scenes.jsx';
-const CH = [['opening', 'Ouverture'], ['invocation', 'Invocation'], ['memories', 'Souvenirs'], ['portrait', 'Portrait'], ['finale', 'Finale']];
+import {Opening, Memories, Portrait, Finale, reduced} from './scenes.jsx';
+import Litanie from './litanie.jsx';
+const CH = [['opening', 'Ouverture'], ['memories', 'Souvenirs'], ['portrait', 'Portrait'], ['finale', 'Finale']];
 
 function Background() {
   const cv = useRef(), [ok, setOk] = useState(false);
@@ -21,15 +22,16 @@ export default function App() {
   }, []);
   const enter = () => {
     startAudio(C.audio); setEntered(true);                    // audio starts inside the tap handler
-    setTimeout(() => document.getElementById('invocation').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}), 700);
+    setTimeout(() => document.getElementById('memories').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}), 700);
   };
   const go = id => document.getElementById(id).scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
   return (<>
     <Background />
-    <main><Opening onEnter={enter} entered={entered} /><Invocation /><Memories /><Portrait /><Finale /></main>
+    <main className={entered ? 'withlit' : ''}><Opening onEnter={enter} entered={entered} /><Memories /><Portrait /><Finale /></main>
     <nav className={'cn' + (entered ? ' show' : '')} aria-label="Chapitres">
       {CH.map(([id, l], i) => <button key={id} onClick={() => go(id)} aria-label={`Chapitre ${i + 1} : ${l}`} aria-current={cur === i}><span>{l}</span><i /></button>)}
     </nav>
+    <Litanie show={entered} />
     <AudioPlayer show={entered} />
   </>);
 }

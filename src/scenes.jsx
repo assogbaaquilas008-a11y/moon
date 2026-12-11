@@ -15,36 +15,6 @@ export function Opening({onEnter, entered}) {
   );
 }
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
-// blank line = new group · each line = one reveal unit · a single-line paragraph is split into sentences. Wording is never altered.
-const parse = t => t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/)
-  .map(g => { const ls = g.split('\n').map(s => s.trim()).filter(Boolean); return ls.length > 1 ? ls : (ls[0] || '').split(/(?<=[.!?…»])\s+/).filter(Boolean); })
-  .filter(g => g.length);
-
-export function Invocation() {
-  const [groups, setGroups] = useState(null), [all, setAll] = useState(false), root = useRef();
-  useEffect(() => { fetch(url(C.litanie)).then(r => r.ok ? r.text() : Promise.reject()).then(t => setGroups(parse(t)))
-    .catch(() => setGroups([['[public/text/litanie.txt introuvable]']])); }, []);
-  useEffect(() => {
-    if (!groups) return;
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return; e.target.classList.add('seen');
-      const g = e.target.parentElement; g.querySelectorAll('.fresh').forEach(x => x.classList.remove('fresh'));
-      const s = g.querySelectorAll('.seen'); s[s.length - 1].classList.add('fresh');   // newest = brightest, earlier ones stay visible
-    }), {rootMargin: '0px 0px -22% 0px'});
-    root.current.querySelectorAll('.s').forEach(e => io.observe(e)); ScrollTrigger.refresh(); return () => io.disconnect();
-  }, [groups]);
-  return (
-    <section id="invocation" ref={root} className={'scene' + (all ? ' all' : '')}>
-      <p className="eyebrow">Chapitre 02 · L’Invocation</p>
-      {(groups || []).map((g, i) => (
-        <div className="grp" data-n={ROMAN[i] || i + 1} key={i}>{g.map((s, j) => <p className="s serif" key={j}>{s}</p>)}</div>
-      ))}
-      <button className="ghost" onClick={() => setAll(a => !a)} aria-pressed={all}>{all ? 'Revenir à la lecture progressive' : 'Afficher le texte entier'}</button>
-    </section>
-  );
-}
-
 function Photo({p, i}) {
   const [bad, setBad] = useState(false), f = useRef();
   useLayoutEffect(() => {
@@ -66,7 +36,7 @@ function Photo({p, i}) {
   );
 }
 export const Memories = () => (
-  <section id="memories" className="scene"><p className="eyebrow">Chapitre 03 · Les Souvenirs</p>
+  <section id="memories" className="scene"><p className="eyebrow">Chapitre 02 · Les Souvenirs</p>
     {C.photos.map((p, i) => <Photo p={p} i={i} key={i} />)}</section>
 );
 
@@ -74,7 +44,7 @@ export function Portrait() {
   const [bad, setBad] = useState(false);
   return (
     <section id="portrait" className="scene">
-      <p className="eyebrow">Chapitre 04 · Le Portrait</p>
+      <p className="eyebrow">Chapitre 03 · Le Portrait</p>
       <div className="pgrid">
         <div className="pimg">{bad ? <div className="missing">Portrait à fournir<br /><small>{C.portrait.src}</small></div>
           : <img src={url(C.portrait.src)} alt={'Portrait de ' + C.recipient} onError={() => setBad(true)} />}</div>
@@ -96,7 +66,7 @@ export function Finale() {
   return (
     <section id="finale" ref={r} className="finale">
       <div className="stick center">
-        <p className="eyebrow">Chapitre 05 · Le Finale</p>
+        <p className="eyebrow">Chapitre 04 · Le Finale</p>
         <h2 className="serif dl big">{C.finaleTitle}</h2>
         <p className="serif dl big name2">{C.recipient}</p>
         {C.dedication.map((d, i) => <p className="serif dl" key={i}>{d}</p>)}
