@@ -1,9 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {Fluid, setAtmo} from './fluid.js'; import C from './content.js';
+import {Fluid, setAtmo, setScroll} from './fluid.js'; import C from './content.js';
 import {AudioPlayer, startAudio} from './audio.jsx';
 import {Opening, Memories, Portrait, Finale, reduced} from './scenes.jsx';
-import Litanie from './litanie.jsx';
+import Litanie from './litanie.jsx'; import Moon from './moon.jsx';
 const CH = [['opening', 'Ouverture'], ['memories', 'Souvenirs'], ['portrait', 'Portrait'], ['finale', 'Finale']];
 
 function Background() {
@@ -17,6 +17,7 @@ export default function App() {
   useEffect(() => { document.documentElement.classList.toggle('locked', !entered); }, [entered]);
   useEffect(() => {
     const ts = CH.map(([id], i) => ScrollTrigger.create({trigger: '#' + id, start: 'top 55%', end: 'bottom 55%', onToggle: s => { if (s.isActive) { setCur(i); setAtmo(id); } }}));
+    ts.push(ScrollTrigger.create({start: 0, end: 'max', onUpdate: s => setScroll(s.progress)}));
     const rf = () => ScrollTrigger.refresh(); addEventListener('load', rf); document.fonts && document.fonts.ready.then(rf);
     return () => { ts.forEach(t => t.kill()); removeEventListener('load', rf); };
   }, []);
@@ -27,6 +28,7 @@ export default function App() {
   const go = id => document.getElementById(id).scrollIntoView({behavior: reduced ? 'auto' : 'smooth'});
   return (<>
     <Background />
+    <Moon />
     <main className={entered ? 'withlit' : ''}><Opening onEnter={enter} entered={entered} /><Memories /><Portrait /><Finale /></main>
     <nav className={'cn' + (entered ? ' show' : '')} aria-label="Chapitres">
       {CH.map(([id, l], i) => <button key={id} onClick={() => go(id)} aria-label={`Chapitre ${i + 1} : ${l}`} aria-current={cur === i}><span>{l}</span><i /></button>)}

@@ -95,3 +95,8 @@ figcaption{margin-top:1rem;font-size:1.15rem;font-style:italic;opacity:.85}
 .seek{flex:1;min-width:60px}.vol{width:64px}input[type=range]{accent-color:var(--ochre);height:44px}
 .aerr{flex-basis:100%;padding:0 .5rem .5rem;text-align:center}.aerr button{margin-left:.4rem;min-height:36px;padding:0 .9rem;border:1px solid var(--bronze);background:none;border-radius:999px}
 @media(prefers-reduced-motion:reduce){.rise{animation:none;opacity:1;transform:none}.dl{opacity:1;transform:none;transition:none}.bars.on i{animation:none;height:10px}.litblock,.litblock.out{animation-duration:.01ms}.bg .fb{animation-duration:140s}}
+/* Pleine lune de fond */
+.moon{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--ms:min(92vmin,880px)}
+.moonin{position:absolute;left:50%;top:50%;width:var(--ms);height:var(--ms);margin:calc(var(--ms) / -2) 0 0 calc(var(--ms) / -2);transform:translate3d(9vw,-14vh,0);will-change:transform;opacity:.42;mix-blend-mode:screen}
+.moonin img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%)}
+.moonph{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0 0,#efe6cc 26%,#cfc3a3 52%,#9a8f76 66%,transparent 70%),radial-gradient(circle,#E9DDC744 40%,transparent 72%);-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 70%);mask-image:radial-gradient(circle,#000 56%,transparent 70%)}

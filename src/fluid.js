@@ -9,13 +9,13 @@ export const PAL = {
   finale:     {c: ['#241a24', '#7B382F', '#C18B43', '#E9DDC7'], int: 1, spd: 1.2, light: 1},
 };
 const FRAG = `
-uniform float uTime,uInt,uConv,uLight; uniform vec2 uRes; uniform vec3 uC0,uC1,uC2,uC3;
+uniform float uTime,uInt,uConv,uLight,uScroll; uniform vec2 uRes; uniform vec3 uC0,uC1,uC2,uC3;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<OCT;i++){v+=a*n(p);p=m*p;a*=.5;}return v;}
 void main(){
- vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y); float t=uTime; vec2 p=uv*1.5;
+ vec2 uv=(gl_FragCoord.xy-.5*uRes)/min(uRes.x,uRes.y); float t=uTime; vec2 p=uv*1.5+vec2(0.,uScroll*2.2);   // le champ de flux glisse avec le scroll
  // two-stage domain warp: noise bends noise bends noise (flow-like advection)
  vec2 q=vec2(fbm(p+vec2(0.,t*.05)),fbm(p+vec2(5.2,1.3)-t*.04));
  vec2 r=vec2(fbm(p+3.*q+vec2(1.7,9.2)+t*.07),fbm(p+3.*q+vec2(8.3,2.8)-t*.06));
@@ -27,20 +27,21 @@ void main(){
  float ridge=pow(1.-abs(fbm(p*2.3+r*2.+t*.03)*2.-1.),6.);
  col+=uC3*ridge*.2*uInt;
  // slow-roaming light source
- float d=length(uv-vec2(.25*sin(t*.07),.28*cos(t*.05)));
+ float d=length(uv-vec2(.25*sin(t*.07)+mix(-.35,.35,uScroll),.28*cos(t*.05)+mix(.3,-.15,uScroll)));
  col+=uC2*exp(-d*d*3.)*uLight*.35;
  // finale: forms converge toward a central emergence of ivory light
  col+=mix(uC3,vec3(.91,.87,.78),.55)*exp(-dot(uv,uv)*2.4)*uConv*.65;
  // drifting glints
  vec2 gp=uv*26.+vec2(0.,t*.15),gi=floor(gp),gf=fract(gp)-.5; float rn=h(gi);
  col+=uC3*smoothstep(.985,1.,rn)*smoothstep(.14,0.,length(gf+(vec2(h(gi+1.),h(gi+2.))-.5)*.5))*(.5+.5*sin(t*1.5+rn*40.))*.7*uInt;
- col*=1.-.4*dot(uv,uv)*.7;
+ col*=(1.-.4*dot(uv,uv)*.7*(1.-.4*uScroll))*(.95+.08*uScroll);   // le fond s'éclaircit en descendant
  col+=(h(gl_FragCoord.xy+fract(t))-.5)*.03;
  gl_FragColor=vec4(col,1.);
 }`;
 let inst = null;
 export const setAtmo = k => { const p = PAL[k]; if (!p) return; inst && inst.atmo(k);
   const s = document.documentElement.style; ['a', 'b', 'c', 'd'].forEach((x, i) => s.setProperty('--' + x, p.c[i])); };
+export const setScroll = v => { if (inst) inst.scrT = v; };   // progression de scroll 0..1
 export const setConv = v => { if (inst) inst.convT = v; };
 export const setPlaying = b => { if (inst) inst.pulseT = b ? 1 : 0; };
 export const fluidInfo = () => inst && {scale: inst.scale, oct: inst.oct};
@@ -56,9 +57,9 @@ export class Fluid {
     this.oct = cores <= 4 ? 3 : 4; this.scale = cores <= 4 ? .45 : .6;   // internal resolution factor
     const P = PAL.opening; this.cur = P.c.map(v3); this.tgt = P.c.map(v3);
     this.k = {int: P.int, spd: P.spd, light: P.light}; this.kT = {...this.k};
-    this.speed = P.spd; this.t = 0; this.conv = 0; this.convT = 0; this.pulse = 0; this.pulseT = 0;
+    this.speed = P.spd; this.t = 0; this.conv = 0; this.convT = 0; this.pulse = 0; this.pulseT = 0; this.scr = 0; this.scrT = 0; this.vel = 0;
     this.u = {uTime: {value: 0}, uRes: {value: new THREE.Vector2()}, uC0: {value: this.cur[0]}, uC1: {value: this.cur[1]},
-      uC2: {value: this.cur[2]}, uC3: {value: this.cur[3]}, uInt: {value: P.int}, uConv: {value: 0}, uLight: {value: P.light}};
+      uC2: {value: this.cur[2]}, uC3: {value: this.cur[3]}, uInt: {value: P.int}, uConv: {value: 0}, uScroll: {value: 0}, uLight: {value: P.light}};
     this.mat = new THREE.ShaderMaterial({uniforms: this.u, defines: {OCT: this.oct}, fragmentShader: FRAG,
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', depthTest: false, depthWrite: false});
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
@@ -75,7 +76,10 @@ export class Fluid {
     const dt = Math.min(.05, (now - this.last) / 1000 || .016); this.last = now; const k = 1 - Math.exp(-dt * .9);
     this.cur.forEach((c, i) => c.lerp(this.tgt[i], k));
     for (const key in this.k) this.k[key] += (this.kT[key] - this.k[key]) * k;
-    this.speed = this.k.spd * (this.reduced ? .2 : 1);               // reduced motion: slow, never frozen
+    const dS = Math.abs(this.scrT - this.scr) / Math.max(dt, .001);         // vitesse de scroll lissée : le flux s'accélère un instant
+    this.vel += (Math.min(1, dS * 3) - this.vel) * k * 3;
+    this.scr += (this.scrT - this.scr) * (1 - Math.exp(-dt * 3)); this.u.uScroll.value = this.scr;
+    this.speed = this.k.spd * (this.reduced ? .2 : 1 + .6 * this.vel);               // reduced motion: slow, never frozen
     this.t += dt * this.speed;                                        // time is integrated -> speed changes never "jump"
     this.conv += (this.convT - this.conv) * k * 2; this.pulse += (this.pulseT - this.pulse) * k;
     this.u.uTime.value = this.t; this.u.uInt.value = this.k.int; this.u.uConv.value = this.conv;
