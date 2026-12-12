@@ -40,19 +40,54 @@ export const Memories = () => (
     {C.photos.map((p, i) => <Photo p={p} i={i} key={i} />)}</section>
 );
 
-export function Portrait() {
-  const [bad, setBad] = useState(false);
+// # Titre | > citation | **mot** | ==mot== | [[photo N left|right|center|wide | légende]]
+const PHOTO = /^\[\[photo\s+(\d+)(?:\s+(left|right|wide|center))?(?:\s*\|\s*(.+?))?\s*\]\]$/i;
+function parseMsg(t) {
+  return String(t).replace(/\r\n?/g, '\n').trim().split(/\n\s*\n/).map(b => b.trim()).filter(Boolean).map(b => {
+    const m = b.match(PHOTO);
+    if (m) return {k: 'photo', n: +m[1] - 1, side: (m[2] || 'center').toLowerCase(), cap: m[3] || ''};
+    if (b.startsWith('# ')) return {k: 'h', t: b.slice(2)};
+    if (b.startsWith('> ')) return {k: 'q', t: b.replace(/^>\s?/gm, '')};
+    return {k: 'p', t: b};
+  });
+}
+const inline = s => s.split(/(\*\*.+?\*\*|==.+?==)/g).map((x, i) =>
+  x.length > 4 && x.startsWith('**') && x.endsWith('**') ? <strong key={i}>{x.slice(2, -2)}</strong>
+  : x.length > 4 && x.startsWith('==') && x.endsWith('==') ? <mark key={i}>{x.slice(2, -2)}</mark> : x);
+
+function PFig({ph, n, side, cap}) {
+  const [bad, setBad] = useState(!ph), [ok, setOk] = useState(false);
   return (
-    <section id="portrait" className="scene">
+    <figure className={'pf rv ' + side + (ok ? ' ok' : '')}>
+      <div className="pfi">
+        {bad ? <div className="missing">Photo {n + 1} à fournir<br /><small>{ph ? ph.src : 'C.portrait.photos[' + n + ']'}</small></div>
+          : <img src={url(ph.src)} alt={cap || ph.caption || ''} loading="lazy" decoding="async"
+              onLoad={() => { setOk(true); ScrollTrigger.refresh(); }} onError={() => setBad(true)} />}
+      </div>
+      {(cap || (ph && ph.caption)) && <figcaption className="serif">{cap || ph.caption}</figcaption>}
+    </figure>
+  );
+}
+
+export function Portrait() {
+  const r = useRef(), blocks = useMemo(() => parseMsg(C.portrait.message), []);
+  useLayoutEffect(() => {
+    if (reduced) return;
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray('.rv').forEach(el => gsap.from(el, {opacity: 0, y: 28, duration: 1.1, ease: 'power2.out',
+        scrollTrigger: {trigger: el, start: 'top 90%', once: true}}));
+    }, r);
+    return () => ctx.revert();
+  }, []);
+  return (
+    <section id="portrait" className="scene" ref={r}>
       <p className="eyebrow">Chapitre 03 · Le Portrait</p>
-      <div className="pgrid">
-        <div className="pimg">{bad ? <div className="missing">Portrait à fournir<br /><small>{C.portrait.src}</small></div>
-          : <img src={url(C.portrait.src)} alt={'Portrait de ' + C.recipient} onError={() => setBad(true)} />}</div>
-        <div className="pmsg serif">
-          {[].concat(C.portrait.message)
-          .flatMap(m => String(m).split(/\n\s*\n/))
-          .map((m, i) => <p key={i}>{m}</p>)}
-        </div>
+      <div className="plong">
+        {blocks.map((b, i) =>
+          b.k === 'photo' ? <PFig key={i} ph={C.portrait.photos[b.n]} n={b.n} side={b.side} cap={b.cap} />
+          : b.k === 'h' ? <h3 className="rv" key={i}>{b.t}</h3>
+          : b.k === 'q' ? <blockquote className="rv" key={i}>{inline(b.t)}</blockquote>
+          : <p className="rv" key={i}>{inline(b.t)}</p>)}
       </div>
     </section>
   );
