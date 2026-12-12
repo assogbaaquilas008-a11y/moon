@@ -9,7 +9,7 @@ export default {
     {src: 'images/photo-2.jpg', caption: ''},
     {src: 'images/photo-3.jpg', caption: ''},
   ],
-  portrait: {src: 'images/portrait.jpg', message: ['[Message personnel à écrire dans src/content.js]']},
+  portrait: {src: 'images/portrait.jpg', message: "Bruh"},
   finaleTitle: 'Joyeux anniversaire',
   dedication: ['[Dédicace finale — ligne 1]', '[Dédicace finale — ligne 2]', '[Signature]'],
 };
