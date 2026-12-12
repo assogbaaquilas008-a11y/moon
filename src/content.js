@@ -1,5 +1,5 @@
 
-const BASE = import.meta.env.BASE_URL;
+const BASE = "";
 
 export default {
   recipient: '[Prénom]',
