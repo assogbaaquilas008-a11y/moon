@@ -100,3 +100,25 @@ figcaption{margin-top:1rem;font-size:1.15rem;font-style:italic;opacity:.85}
 .moonin{position:absolute;left:50%;top:50%;width:var(--ms);height:var(--ms);margin:calc(var(--ms) / -2) 0 0 calc(var(--ms) / -2);transform:translate3d(9vw,-14vh,0);will-change:transform;opacity:.42;mix-blend-mode:screen}
 .moonin img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:radial-gradient(circle,#000 52%,transparent 70%);mask-image:radial-gradient(circle,#000 52%,transparent 70%)}
 .moonph{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0 0,#efe6cc 26%,#cfc3a3 52%,#9a8f76 66%,transparent 70%),radial-gradient(circle,#E9DDC744 40%,transparent 72%);-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 70%);mask-image:radial-gradient(circle,#000 56%,transparent 70%)}
+
+/* Portrait long : texte + photos */
+#portrait{display:block}
+.plong{max-width:40rem;margin:0 auto;width:100%}
+.plong p,.plong blockquote{font-family:'Cormorant Garamond',Georgia,serif}
+.plong p{font-size:clamp(1.3rem,4.2vw,1.75rem);line-height:1.5;margin:0 0 1.4em;white-space:pre-line}
+.plong h3{font:600 clamp(1.7rem,7vw,3rem)/1.15 'Cinzel',Georgia,serif;letter-spacing:.08em;color:var(--ochre);margin:1.6em 0 .9em;text-wrap:balance}
+.plong strong{color:var(--ochre);font-weight:600;font-style:italic}
+.plong mark{background:linear-gradient(transparent 62%,#C18B4355 62%);color:var(--ivory);padding:0 .12em}
+.plong blockquote{margin:2.2em 0;padding:.1em 0 .1em 1.1rem;border-left:2px solid var(--bronze);font-style:italic;font-size:clamp(1.8rem,6.4vw,2.7rem);line-height:1.2;white-space:pre-line;text-wrap:balance}
+.pf{position:relative;margin:3.2em 0}
+.pfi{position:relative;overflow:hidden;background:#0b0f1c;border:1px solid #A77B4844;box-shadow:0 0 70px #C18B4326}
+.pfi img{display:block;width:100%;height:auto}
+.pf:not(.ok) .pfi{aspect-ratio:3/4}
+.pfi .missing{position:relative;top:0;height:auto;aspect-ratio:3/4}
+.pf.center{width:80%;margin-inline:auto}
+.pf.left{width:66%;margin-right:auto;margin-left:-3vw}.pf.left .pfi{transform:rotate(-1.4deg)}
+.pf.right{width:66%;margin-left:auto;margin-right:-3vw}.pf.right .pfi{transform:rotate(1.4deg)}
+.pf.wide{width:calc(100% + 10vw);margin-inline:-5vw}
+.pf figcaption{margin-top:.8rem;font-size:1.1rem;font-style:italic;opacity:.85}
+.pf.right figcaption{text-align:right}
+@media(min-width:768px){.pf.left,.pf.right{width:56%}.pf.center{width:68%}}

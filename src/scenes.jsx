@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState , useMemo} from 'react';
 import gsap from 'gsap'; import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import C from './content.js'; import {url} from './audio.jsx'; import {setConv} from './fluid.js';
 gsap.registerPlugin(ScrollTrigger);
