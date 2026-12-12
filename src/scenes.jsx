@@ -48,7 +48,11 @@ export function Portrait() {
       <div className="pgrid">
         <div className="pimg">{bad ? <div className="missing">Portrait à fournir<br /><small>{C.portrait.src}</small></div>
           : <img src={url(C.portrait.src)} alt={'Portrait de ' + C.recipient} onError={() => setBad(true)} />}</div>
-        <div className="pmsg serif">{C.portrait.message.map((m, i) => <p key={i}>{m}</p>)}</div>
+        <div className="pmsg serif">
+          {[].concat(C.portrait.message)
+          .flatMap(m => String(m).split(/\n\s*\n/))
+          .map((m, i) => <p key={i}>{m}</p>)}
+        </div>
       </div>
     </section>
   );
