@@ -17,7 +17,7 @@ export default {
 
   portrait: {
     src: `${BASE}images/portrait.jpg`,
-    message: 'Bruh'
+    message: ['Bruh']
   },
 
   finaleTitle: 'Joyeux anniversaire',
