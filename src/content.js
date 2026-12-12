@@ -5,9 +5,9 @@ export default {
   litanie: 'text/litanie.txt',
   moon: 'images/moon.jpg',   // photo de pleine lune (fond noir de préférence) ; placeholder CSS tant qu'elle est absente
   photos: [
-    {src: 'images/photo-1.jpg', caption: ''},
-    {src: 'images/photo-2.jpg', caption: ''},
-    {src: 'images/photo-3.jpg', caption: ''},
+    {src: 'public/images/photo-1.jpg', caption: ''},
+    {src: 'public/images/photo-2.jpg', caption: ''},
+    {src: 'public/images/photo-3.jpg', caption: ''},
   ],
   portrait: {src: 'images/portrait.jpg', message: "Bruh"},
   finaleTitle: 'Joyeux anniversaire',
